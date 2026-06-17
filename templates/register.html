@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}新增帳號密碼 - 極簡部落格系統{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="glass-panel auth-card">
+        {% if current_user.is_authenticated %}
+            <h2 class="auth-title">新增帳號密碼</h2>
+            <p class="auth-subtitle">為此系統新增一組新的登入使用者憑證</p>
+        {% else %}
+            <h2 class="auth-title">初始系統註冊</h2>
+            <p class="auth-subtitle">資料庫目前尚無帳號，請建立第一個系統帳號</p>
+        {% endif %}
+
+        <form action="{{ url_for('register') }}" method="POST">
+            <div class="form-group">
+                <label for="username" class="form-label">新使用者帳號</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="請輸入新帳號名稱" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">密碼</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="請輸入密碼" required autocomplete="new-password">
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password" class="form-label">確認密碼</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="請再次輸入密碼" required autocomplete="new-password">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                {% if current_user.is_authenticated %}新增此帳號{% else %}註冊並登入{% endif %}
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('index') }}">&larr; 返回部落格主頁</a>
+            {% else %}
+                已有帳號？ <a href="{{ url_for('login') }}">前往登入</a>
+            {% endif %}
+        </p>
+    </div>
+</div>
+{% endblock %}

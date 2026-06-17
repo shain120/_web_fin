@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}儀表板 - 極簡部落格系統{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Left Column: Sidebar -->
+    <div class="dashboard-sidebar">
+        <!-- Profile Card -->
+        <div class="glass-panel sidebar-section">
+            <h3 class="sidebar-title">
+                <span>👤</span> 目前登入使用者
+            </h3>
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="user-avatar" style="width: 48px; height: 48px; font-size: 1.25rem;">
+                    {{ current_user.username[0] | upper if current_user.username else '?' }}
+                </div>
+                <div>
+                    <h4 style="font-weight: 700;">{{ current_user.username }}</h4>
+                    <p style="font-size: 0.8rem; color: var(--success);">已授權連線</p>
+                </div>
+            </div>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary" style="width: 100%; font-size: 0.9rem;">
+                ➕ 新增帳號密碼
+            </a>
+        </div>
+
+        <!-- Registered Accounts List -->
+        <div class="glass-panel sidebar-section">
+            <h3 class="sidebar-title">
+                <span>🔑</span> 系統帳號清單 ({{ users | length }})
+            </h3>
+            <ul class="user-list">
+                {% for user in users %}
+                    <li class="user-item">
+                        <div class="user-avatar">
+                            {{ user.username[0] | upper }}
+                        </div>
+                        <span class="user-name">{{ user.username }}</span>
+                        {% if user.id == current_user.id %}
+                            <span style="font-size: 0.75rem; background: var(--primary-glow); padding: 2px 6px; border-radius: 4px; color: var(--primary); margin-left: auto;">
+                                你
+                            </span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Right Column: Blog Posts & Editor -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+        <!-- Write Post Editor -->
+        <div class="glass-panel editor-card">
+            <h3 class="editor-title">
+                <span>📝</span> 撰寫新文章
+            </h3>
+            <form action="{{ url_for('create_post') }}" method="POST">
+                <div class="form-group">
+                    <label for="title" class="form-label">文章標題</label>
+                    <input type="text" id="title" name="title" class="form-control" placeholder="輸入吸引人的標題..." required>
+                </div>
+                <div class="form-group">
+                    <label for="content" class="form-label">文章內容</label>
+                    <textarea id="content" name="content" class="form-control" placeholder="分享您的想法或知識..." required></textarea>
+                </div>
+                <div style="text-align: right;">
+                    <button type="submit" class="btn btn-primary">
+                        🚀 發佈文章
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Blog Posts List -->
+        <div>
+            <div class="feed-header">
+                <h2 class="feed-title">文章動態牆</h2>
+                <p class="feed-subtitle">查看所有使用者發佈的最新文章</p>
+            </div>
+
+            {% if posts %}
+                <div class="post-list">
+                    {% for post in posts %}
+                        <article class="glass-panel post-card">
+                            <div class="post-header">
+                                <h3 class="post-title">{{ post.title }}</h3>
+                                {% if post.author.id == current_user.id %}
+                                    <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST" onsubmit="return confirm('確定要刪除這篇文章嗎？');">
+                                        <button type="submit" class="btn-danger-sm">🗑️ 刪除</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="post-meta">
+                                <div class="post-meta-item">
+                                    <span>✍️</span> <span>作者: <strong>{{ post.author.username }}</strong></span>
+                                </div>
+                                <div class="post-meta-item">
+                                    <span>📅</span> <span>發佈於: {{ post.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                                </div>
+                            </div>
+
+                            <div class="post-content">{{ post.content }}</div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="glass-panel empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <h3>目前沒有任何文章</h3>
+                    <p>成為第一個在動態牆發佈文章的人吧！</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
